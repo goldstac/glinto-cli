@@ -4,7 +4,7 @@
 
 Capture a page and a component from a running local app, then repeat the capture after a UI change. The first release targets Chromium and PNG output. The user starts the app and installs the browser locally.
 
-## Proposed command behavior
+## Implemented command behavior
 
 | Command | Behavior |
 | --- | --- |
@@ -25,6 +25,8 @@ Use the [README example](../README.md#first-capture) as the first integration fi
 - Capture the viewport by default. A selector must match exactly one visible element. Allow a full-page option only without a selector.
 
 ## Build order
+
+Steps 1–4 are available locally. See the README for styling options.
 
 1. **CLI and config.** Set up strict TypeScript, pnpm, Commander, Clack, c12, Zod, Vitest, and Biome. Test config errors and repeat initialization in a temporary directory.
 2. **Capture engine.** Use Playwright against a local fixture. Wait for fonts and an optional readiness selector, disable animations, hide the caret, and bound waits. Close browser resources on failure.

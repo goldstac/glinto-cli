@@ -10,3 +10,6 @@ playwright/.auth/
 test-results/
 playwright-report/
 .DS_Store
+
+# Local Kadro playground and its captures
+/test-site/
