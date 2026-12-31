@@ -4,6 +4,7 @@ import { Command } from "commander";
 import { login, logout } from "./auth.js";
 import { capture } from "./capture.js";
 import { init, readConfig } from "./config.js";
+import { watchProject } from "./watch.js";
 
 const cli = new Command()
 	.name("kadro")
@@ -74,6 +75,11 @@ cli
 		await logout();
 		console.log("Local session cleared.");
 	});
+cli
+	.command("watch")
+	.description("Capture now and after source changes")
+	.option("--only <name>", "Watch one shot")
+	.action(({ only }) => watchProject(only));
 cli.parseAsync().catch((error) => {
 	console.error(
 		error.code === "EEXIST"
