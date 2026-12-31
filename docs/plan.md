@@ -21,7 +21,7 @@ Capture runs without prompts. Exit 0 when every requested shot succeeds and 1 on
 
 ## GitHub Action
 
-The root `action.yml` is a composite action with `update` and `check` modes. Update mode starts the optional app command, waits for `baseUrl`, captures screenshots, commits only the configured output directory to a stable branch, and opens or updates a pull request with the changed file list. It exits successfully without touching Git when nothing changed. Check mode runs `kadro diff` and preserves exit code 2 on visual changes. The orchestrator lives in `src/action.ts` and links the action checkout into `node_modules/kadro` when the consumer has not installed the package.
+The root `action.yml` is a composite action published on the GitHub Marketplace as **Kadro Screenshot Updates** (`v0.1.1`, with a floating `v0` tag). It has `update` and `check` modes. Update mode starts the optional app command, waits for `baseUrl`, captures screenshots, commits only the configured output directory to a stable branch, and opens or updates a pull request with the changed file list. It exits successfully without touching Git when nothing changed. Check mode runs `kadro diff` and preserves exit code 2 on visual changes. The orchestrator lives in `src/action.ts` and links the action checkout into `node_modules/kadro` when the consumer has not installed the package.
 
 ## Configuration contract
 
@@ -48,5 +48,5 @@ Capture a static dashboard and its revenue chart twice in the same browser envir
 
 ## Later milestones
 
-- Publish the package to npm and the GitHub Action to the Marketplace.
+- Publish the package to npm.
 - Build Studio with React and Vite. Keep the marketing website separate.

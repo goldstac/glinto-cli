@@ -4,7 +4,7 @@ Keep product screenshots in sync with your code.
 
 Kadro turns a list of pages and components into repeatable screenshots for READMEs, documentation, and component galleries. A developer defines each shot once and reruns the same capture after a UI change.
 
-**Local preview.** Run from this checkout with Node.js 22.14+ and pnpm 10. The package is unpublished.
+**Local preview.** The npm package is not published yet. Run from this checkout with Node.js 22.14+ and pnpm 10.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -106,7 +106,9 @@ Use the same flags for both commands, including `--only dashboard` or `--auto`. 
 
 ## Update screenshots with GitHub Actions
 
-Use the composite action to capture screenshots in CI and open or update a pull request whenever the images change.
+The composite action is published on the [GitHub Marketplace](https://github.com/marketplace/actions/kadro-screenshot-updates) as **Kadro Screenshot Updates**. Use it to capture screenshots in CI and open or update a pull request whenever the images change. It works from a checkout without installing the npm package.
+
+Use `@v0` to follow the latest compatible release or pin `@v0.1.1`.
 
 ```yaml
 name: Screenshots
@@ -122,7 +124,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pnpm install --frozen-lockfile
-      - uses: goldstac/kadro@main
+      - uses: goldstac/kadro@v0.1.1
         with:
           start-command: pnpm start
 ```
