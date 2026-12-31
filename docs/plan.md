@@ -8,6 +8,8 @@ Capture a page and a component from a running local app, then repeat the capture
 
 | Command | Behavior |
 | --- | --- |
+| `kadro login` / `logout` | Save or clear local browser state for repeat captures. |
+| `kadro watch` | Repeat captures after source changes. Supports `--only`. |
 | `kadro init` | Ask for the base URL, output directory, and first page. Write a typed config. Preserve existing configs. |
 | `kadro capture` | Validate the full config, launch Chromium once, and capture every shot in an isolated context. |
 | `kadro capture --only revenue` | Capture one named shot. Reject unknown names before launching Chromium. |
@@ -39,7 +41,7 @@ Capture a static dashboard and its revenue chart twice in the same browser envir
 
 ## Later milestones
 
-- Add login with ignored local session files, recorded interactions, and watch mode.
+- Record interactions visually and export the existing action format.
 - Discover visible `data-kadro` elements on configured routes. Decide on the public attribute name before release.
 - Use Pixelmatch for visual review and add a GitHub Action that proposes updates through pull requests.
 - Build Studio with React and Vite. Keep the marketing website separate.

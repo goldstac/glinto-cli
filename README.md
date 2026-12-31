@@ -38,6 +38,43 @@ Use `pnpm kadro capture --only revenue` for one shot. Output defaults to `./scre
 
 Kadro skips byte-identical PNGs. Failed shots keep their previous files, and the command exits 1 after processing the remaining shots.
 
+## Sign in and capture an interaction
+
+Install the visible browser once with `pnpm browser:login`. Configure a login page and choose a selector that appears on every signed-in page you capture.
+
+```ts
+import { defineConfig } from "kadro"
+
+export default defineConfig({
+  baseUrl: "http://localhost:3000",
+  loginPath: "/login",
+  signedInSelector: "[data-account-menu]",
+  shots: [{
+    name: "invite",
+    path: "/team",
+    auth: true,
+    actions: [
+      { click: "#invite-member" },
+      { waitFor: "dialog" },
+      { fill: "dialog input", value: "alex@example.com" },
+    ],
+    selector: "dialog",
+  }],
+})
+```
+
+1. Run `pnpm kadro login`, sign in with a demo account, then return to your application and confirm in the terminal.
+2. Run `pnpm kadro capture --only invite`. Actions run in order. An optional async `beforeCapture(page)` Playwright hook runs next, followed by the shot's final `waitFor` and screenshot.
+3. Run `pnpm kadro logout` to remove the local session. Server-side sessions remain active until revoked by your app.
+
+By default a shot reuses a saved session for the same origin when available. Set `auth: true` to require one or `auth: false` for a clean public view. Login opens the app root unless you set `loginPath`. An access error, detected login redirect, or missing signed-in element fails the shot. Use a reliable selector for apps that show login forms without redirecting.
+
+Treat `.kadro/auth/session.json` as a secret. It contains unencrypted browser data including matching cookies, local storage, and IndexedDB. Kadro creates a local ignore file. Never share this directory. Session storage is not restored. Only run trusted actions against demo data because clicks can change your application.
+
+## Watch a project
+
+Run `pnpm kadro watch` or `pnpm kadro watch --only invite` from the project directory. Start the app separately with live reload. Kadro captures once and repeats after changes to source, markup, styles, or JSON. It skips generated PNGs and common dependency and build directories. Press Ctrl+C to stop. Use read-only workflows because each run repeats all configured actions.
+
 ## Screenshot styling
 
 Add `style: {}` alongside `baseUrl` to get this default look. Omit it to keep raw PNGs.
@@ -82,3 +119,7 @@ Run `pnpm test` for the build and local Chromium integration test, `pnpm typeche
 - [Contributor and agent instructions](AGENTS.md)
 
 The CLI lives here. The website will have its own repository later.
+
+## License
+
+[MIT](LICENSE)
