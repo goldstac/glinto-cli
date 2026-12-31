@@ -5,6 +5,7 @@ import { login, logout } from "./auth.js";
 import { capture } from "./capture.js";
 import { init, readConfig } from "./config.js";
 import { diff } from "./diff.js";
+import { record } from "./record.js";
 import { watchProject } from "./watch.js";
 
 const cli = new Command()
@@ -89,6 +90,31 @@ cli
 	.option("--auto", "Compare discovered components")
 	.action(async ({ only, auto }) => {
 		process.exitCode = await diff(await readConfig(), only, auto);
+	});
+cli
+	.command("record [name]")
+	.description("Record browser actions into a reusable shot")
+	.option("--path <path>", "Starting route", "/")
+	.option("--include-values", "Save demo input text in plain text")
+	.action(async (name = "recording", { path, includeValues }) => {
+		if (!process.stdin.isTTY)
+			throw Error("Recording requires an interactive terminal.");
+		const file = await record(
+			await readConfig(),
+			name,
+			path,
+			Boolean(includeValues),
+			async () =>
+				(await confirm({
+					message: "Interact with the browser, then save the recording?",
+					initialValue: true,
+				})) === true,
+		);
+		console.log(
+			"Review",
+			file,
+			"and copy the shot into kadro.config.ts. Replace any REPLACE_ME values.",
+		);
 	});
 cli.parseAsync().catch((error) => {
 	console.error(
