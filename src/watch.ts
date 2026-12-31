@@ -29,7 +29,7 @@ export function watchProject(only?: string) {
 		ignoreInitial: true,
 		followSymlinks: false,
 		ignored: (path, stats) =>
-			/(^|[/\\])(node_modules|dist|coverage|build|\.git|\.kadro|\.next)([/\\]|$)/.test(
+			/(^|[/\\])(node_modules|dist|coverage|build|\.git|\.glinto|\.next)([/\\]|$)/.test(
 				path,
 			) ||
 			(!!stats?.isFile() &&

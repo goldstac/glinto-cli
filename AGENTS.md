@@ -1,4 +1,4 @@
-# Working on Kadro
+# Working on Glinto
 
 Read README.md and docs/plan.md before changing the CLI. Keep proposed behavior distinct from shipped features.
 

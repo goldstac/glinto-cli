@@ -5,11 +5,11 @@ coverage/
 .env
 .env.*
 !.env.example
-.kadro/
+.glinto/
 playwright/.auth/
 test-results/
 playwright-report/
 .DS_Store
 
-# Local Kadro playground and its captures
+# Local Glinto playground and its captures
 /test-site/

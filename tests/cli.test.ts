@@ -32,16 +32,16 @@ test.each([
 test("init, repeat captures, selective updates and failure recovery", async ({
 	onTestFinished,
 }) => {
-	const cwd = await mkdtemp(join(tmpdir(), "kadro-"));
+	const cwd = await mkdtemp(join(tmpdir(), "glinto-"));
 	onTestFinished(() => rm(cwd, { recursive: true, force: true }));
 	await mkdir(join(cwd, "node_modules"));
-	await symlink(process.cwd(), join(cwd, "node_modules/kadro"), "junction");
+	await symlink(process.cwd(), join(cwd, "node_modules/glinto"), "junction");
 	const run = (...args: string[]) =>
 		promisify(execFile)(process.execPath, [resolve("dist/cli.js"), ...args], {
 			cwd,
 		});
 	await run("init", "-y");
-	const file = join(cwd, "kadro.config.ts");
+	const file = join(cwd, "glinto.config.ts");
 	const original = await readFile(file, "utf8");
 	await expect(run("init", "-y")).rejects.toMatchObject({ code: 1 });
 	expect(await readFile(file, "utf8")).toBe(original);
@@ -94,7 +94,7 @@ test("init, repeat captures, selective updates and failure recovery", async ({
 test("requires local auth, replays interactions, protects previous PNGs and logs out", async ({
 	onTestFinished,
 }) => {
-	const cwd = await mkdtemp(join(tmpdir(), "kadro-auth-"));
+	const cwd = await mkdtemp(join(tmpdir(), "glinto-auth-"));
 	onTestFinished(() => rm(cwd, { recursive: true, force: true }));
 	const node = (...args: string[]) =>
 		promisify(execFile)(process.execPath, args, { cwd });
@@ -117,7 +117,7 @@ test("requires local auth, replays interactions, protects previous PNGs and logs
 	if (!addr || typeof addr === "string") throw Error("Missing port");
 	const base = `http://127.0.0.1:${addr.port}`;
 	await writeFile(
-		join(cwd, "kadro.config.ts"),
+		join(cwd, "glinto.config.ts"),
 		`export default {baseUrl:"${base}",signedInSelector:"button",shots:[{name:"invite",path:"/",auth:true,actions:[{click:"button"},{waitFor:"dialog"},{fill:"input",value:"demo"}],beforeCapture:async page=>{if(await page.locator("input").inputValue()!=="demo")throw Error("missing value")},selector:"dialog"}]}`,
 	);
 	await expect(run("capture")).rejects.toMatchObject({
@@ -138,6 +138,6 @@ test("requires local auth, replays interactions, protects previous PNGs and logs
 	expect((await readFile(image)).equals(original)).toBe(true);
 	await run("logout");
 	await expect(
-		stat(join(cwd, ".kadro/auth/session.json")),
+		stat(join(cwd, ".glinto/auth/session.json")),
 	).rejects.toMatchObject({ code: "ENOENT" });
 }, 90000);

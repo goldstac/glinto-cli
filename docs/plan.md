@@ -1,4 +1,4 @@
-# Kadro CLI plan
+# Glinto CLI plan
 
 ## First milestone
 
@@ -8,11 +8,11 @@ Capture a page and a component from a running local app, then repeat the capture
 
 | Command | Behavior |
 | --- | --- |
-| `kadro login` / `logout` | Save or clear local browser state for repeat captures. |
-| `kadro watch` | Repeat captures after source changes. Supports `--only`. |
-| `kadro init` | Ask for the base URL, output directory, and first page. Write a typed config. Preserve existing configs. |
-| `kadro capture` | Validate the full config, launch Chromium once, and capture every shot in an isolated context. |
-| `kadro capture --only revenue` | Capture one named shot. Reject unknown names before launching Chromium. |
+| `glinto login` / `logout` | Save or clear local browser state for repeat captures. |
+| `glinto watch` | Repeat captures after source changes. Supports `--only`. |
+| `glinto init` | Ask for the base URL, output directory, and first page. Write a typed config. Preserve existing configs. |
+| `glinto capture` | Validate the full config, launch Chromium once, and capture every shot in an isolated context. |
+| `glinto capture --only revenue` | Capture one named shot. Reject unknown names before launching Chromium. |
 
 Capture runs without prompts. Exit 0 when every requested shot succeeds and 1 on failure. Continue after an individual shot fails and summarize failures by name. If Chromium is missing, print the matching Playwright install command.
 
@@ -20,7 +20,7 @@ Capture runs without prompts. Exit 0 when every requested shot succeeds and 1 on
 
 Use the [README example](../README.md#first-capture) as the first integration fixture.
 
-- Load a trusted local `kadro.config.ts` with c12 and validate with Zod. Export `defineConfig` for editor support. Config files execute code.
+- Load a trusted local `glinto.config.ts` with c12 and validate with Zod. Export `defineConfig` for editor support. Config files execute code.
 - Require an HTTP(S) base URL and a nonempty list of shots. Resolve output relative to the config file, defaulting to `./screenshots`.
 - Require unique, filename-safe shot names and same-origin paths. Reject traversal and collisions before writing files.
 - Default to a 1440 × 900 viewport, 1× scale, and light color scheme. Allow viewport and color scheme overrides per shot.
@@ -42,6 +42,6 @@ Capture a static dashboard and its revenue chart twice in the same browser envir
 ## Later milestones
 
 - Record interactions visually and export the existing action format.
-- Discover visible `data-kadro` elements on configured routes. Decide on the public attribute name before release.
+- Discover visible `data-glinto` elements on configured routes. Decide on the public attribute name before release.
 - Use Pixelmatch for visual review and add a GitHub Action that proposes updates through pull requests.
 - Build Studio with React and Vite. Keep the marketing website separate.
