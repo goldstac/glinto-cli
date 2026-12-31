@@ -4,6 +4,7 @@ import { Command } from "commander";
 import { login, logout } from "./auth.js";
 import { capture } from "./capture.js";
 import { init, readConfig } from "./config.js";
+import { diff } from "./diff.js";
 import { watchProject } from "./watch.js";
 
 const cli = new Command()
@@ -81,6 +82,14 @@ cli
 	.description("Capture now and after source changes")
 	.option("--only <name>", "Watch one shot")
 	.action(({ only }) => watchProject(only));
+cli
+	.command("diff")
+	.description("Compare new captures with saved PNGs")
+	.option("--only <name>", "Compare one configured shot")
+	.option("--auto", "Compare discovered components")
+	.action(async ({ only, auto }) => {
+		process.exitCode = await diff(await readConfig(), only, auto);
+	});
 cli.parseAsync().catch((error) => {
 	console.error(
 		error.code === "EEXIST"
