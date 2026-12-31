@@ -34,8 +34,9 @@ cli
 	.command("capture")
 	.description("Save configured screenshots as PNGs")
 	.option("--only <name>", "Capture one shot")
-	.action(async ({ only }) => {
-		const results = await capture(await readConfig(), only);
+	.option("--auto", "Capture visible data-kadro components on selected pages")
+	.action(async ({ only, auto }) => {
+		const results = await capture(await readConfig(), only, auto);
 		for (const result of results) {
 			if (result.error) {
 				console.error("failed", result.name, result.error);

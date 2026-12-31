@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { type Browser, chromium } from "playwright";
 import { checkLogin, loadSession } from "./auth.js";
-import type { validate } from "./config.js";
+import { validate } from "./config.js";
 import type { Config } from "./index.js";
 
 async function save(file: string, data: Buffer) {
@@ -25,6 +25,7 @@ async function render(
 	browser: Browser,
 	config: Config,
 	shot: Config["shots"][number],
+	auto: boolean,
 ) {
 	const base = config.baseUrl;
 	const storageState =
@@ -76,13 +77,26 @@ async function render(
 			caret: "hide",
 			timeout: 10000,
 		} as const;
-		// Playwright waits for fonts before taking screenshots.
-		if (shot.selector)
-			return await page
-				.locator(shot.selector)
+		if (auto) {
+			const elements = await page
+				.locator("[data-kadro]")
 				.filter({ visible: true })
-				.screenshot(options);
-		return await page.screenshot({ ...options, fullPage: shot.fullPage });
+				.all();
+			const images = [];
+			for (const element of elements) {
+				const name = (await element.getAttribute("data-kadro")) ?? "";
+				validate({ baseUrl: base, shots: [{ name, path: "/" }] });
+				images.push({ name, data: await element.screenshot(options) });
+			}
+			return images;
+		}
+		const data = shot.selector
+			? await page
+					.locator(shot.selector)
+					.filter({ visible: true })
+					.screenshot(options)
+			: await page.screenshot({ ...options, fullPage: shot.fullPage });
+		return [{ name: shot.name, data }];
 	} finally {
 		await context.close();
 	}
@@ -91,6 +105,7 @@ async function render(
 export async function capture(
 	config: ReturnType<typeof validate>,
 	only?: string,
+	auto = false,
 ) {
 	const shots = config.shots.filter(
 		(s) => only === undefined || s.name === only,
@@ -104,17 +119,39 @@ export async function capture(
 		throw error;
 	});
 	const results = [];
+	const pending = [];
+	const names = new Set(config.shots.map((s) => s.name.toLowerCase()));
 	try {
 		await mkdir(config.output, { recursive: true });
 		for (const shot of shots) {
-			const name = shot.name;
 			try {
-				let data = await render(browser, config, shot);
-				if (shot.style !== false && (config.style || shot.style)) {
-					const { decorate } = await import("./style.js");
-					data = await decorate(data, { ...config.style, ...shot.style });
+				const images = await render(browser, config, shot, auto);
+				for (const image of images) {
+					const key = image.name.toLowerCase();
+					if (auto && names.has(key))
+						throw Error(`Duplicate or reserved component name: ${image.name}`);
+					names.add(key);
+					pending.push({ ...image, style: shot.style });
 				}
-				const status = await save(resolve(config.output, `${name}.png`), data);
+			} catch (error) {
+				results.push({
+					name: shot.name,
+					status: "failed",
+					error: String(error),
+				});
+			}
+		}
+		if (auto && results.length) return results;
+		if (auto && !pending.length)
+			throw Error("No visible [data-kadro] components found.");
+		for (const { name, data, style } of pending) {
+			try {
+				let png = data;
+				if (style !== false && (config.style || style)) {
+					const { decorate } = await import("./style.js");
+					png = await decorate(data, { ...config.style, ...style });
+				}
+				const status = await save(resolve(config.output, `${name}.png`), png);
 				results.push({ name, status });
 			} catch (error) {
 				results.push({ name, status: "failed", error: String(error) });
