@@ -3,10 +3,20 @@ import { z } from "zod";
 const dimension = z.number().int().positive().max(16384);
 const selector = z.string().trim().min(1);
 const style = z.strictObject({
-	frame: z.enum(["macos", "dark", "none"]).optional(),
+	frame: z.enum(["macos", "dark", "browser", "none"]).optional(),
 	background: z
 		.union([
-			z.enum(["aurora", "sunset", "midnight", "transparent"]),
+			z.enum([
+				"aurora",
+				"sunset",
+				"midnight",
+				"ocean",
+				"ember",
+				"forest",
+				"dusk",
+				"paper",
+				"transparent",
+			]),
 			z.string().regex(/^#[0-9a-f]{6}$/i),
 		])
 		.optional(),

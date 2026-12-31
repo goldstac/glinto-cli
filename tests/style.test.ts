@@ -74,6 +74,43 @@ test("gradient backgrounds have a highlighted top-left and soft shadow", async (
 	expect(alpha(60, 84)).toBeGreaterThan(0);
 	expect(alpha(60, 84)).toBeGreaterThan(alpha(60, 96));
 });
+test("browser frame draws a chrome bar and new palettes render", async () => {
+	const browser = await sharp(
+		await decorate(source, {
+			frame: "browser",
+			background: "paper",
+			padding: 10,
+			radius: 8,
+			shadow: "none",
+		}),
+	)
+		.raw()
+		.toBuffer({ resolveWithObject: true });
+	expect(browser.info.height).toBe(50 + 44 + 20);
+	const i = (browser.info.width * 14 + 110) * 4;
+	expect(Array.from(browser.data.subarray(i, i + 4))).toEqual([
+		238, 241, 245, 255,
+	]);
+	const ocean = await sharp(
+		await decorate(source, {
+			frame: "none",
+			background: "ocean",
+			padding: 4,
+			radius: 0,
+			shadow: "none",
+		}),
+	)
+		.raw()
+		.toBuffer();
+	expect(ocean[2]).toBeGreaterThan(ocean[0]);
+	expect(
+		schema.safeParse({
+			baseUrl: "http://localhost",
+			style: { frame: "browser", background: "ocean" },
+			shots: [{ name: "a", path: "/" }],
+		}).success,
+	).toBe(true);
+});
 test("invalid style values are rejected", () => {
 	expect(
 		schema.safeParse({

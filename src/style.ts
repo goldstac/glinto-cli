@@ -5,6 +5,11 @@ const gradients = {
 	aurora: ["#90f4dc", "#82a5ff", "#ae76ea"],
 	sunset: ["#ffd78e", "#ff8265", "#bd4074"],
 	midnight: ["#334675", "#212440", "#100f20"],
+	ocean: ["#0b1f3a", "#1d4ed8", "#38bdf8"],
+	ember: ["#2b0b12", "#c2410c", "#fdba74"],
+	forest: ["#052e16", "#15803d", "#86efac"],
+	dusk: ["#1e1b4b", "#7c3aed", "#f0abfc"],
+	paper: ["#ffffff", "#f1f5f9", "#dbe3ef"],
 };
 function svg(w: number, h: number, body: string) {
 	return Buffer.from(
@@ -23,7 +28,7 @@ export async function decorate(
 	}: Style,
 ) {
 	const { width: w, height } = await sharp(input).metadata();
-	const bar = frame === "none" ? 0 : 40;
+	const bar = frame === "none" ? 0 : frame === "browser" ? 44 : 40;
 	const h = height + bar;
 	const W = w + 2 * padding,
 		H = h + 2 * padding;
@@ -59,17 +64,24 @@ export async function decorate(
 	const windowLayers: OverlayOptions[] = [{ input, top: bar, left: 0 }];
 	if (bar) {
 		const light = frame !== "dark";
+		const browser = frame === "browser";
+		const fill = browser ? "#eef1f5" : light ? "#f5f5f7" : "#25262b";
 		const dots = ["#ff5f57", "#febc2e", "#28c840"]
 			.map(
 				(color, i) =>
 					`<circle cx="${20 + 18 * i}" cy="${bar / 2}" r="5.5" fill="${color}"/>`,
 			)
 			.join("");
+		const pillWidth = browser ? Math.max(0, Math.min(360, w - 150)) : 0;
+		const pill =
+			pillWidth > 40
+				? `<rect x="${(w - pillWidth) / 2}" y="10" width="${pillWidth}" height="24" rx="12" fill="#ffffff" stroke="rgba(0,0,0,0.08)"/><g transform="translate(${(w - pillWidth) / 2 + 12} 18)" fill="none" stroke="#6b7280" stroke-width="1.3"><rect x="0.5" y="4.5" width="7" height="6" rx="1.5"/><path d="M2 4.5V3a2 2 0 0 1 4 0v1.5"/></g>${pillWidth >= 120 ? `<text x="${(w - pillWidth) / 2 + 26}" y="22.5" font-family="Arial, sans-serif" font-size="12" fill="#6b7280">localhost</text>` : ""}`
+				: "";
 		windowLayers.push({
 			input: svg(
 				w,
 				bar,
-				`<rect width="100%" height="100%" fill="${light ? "#f5f5f7" : "#25262b"}"/><rect y="${bar - 1}" width="100%" height="1" fill="${light ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.08)"}"/><g transform="scale(${Math.min(1, w / 80)} 1)">${dots}</g>`,
+				`<rect width="100%" height="100%" fill="${fill}"/>${pill}<rect y="${bar - 1}" width="100%" height="1" fill="${browser ? "rgba(0,0,0,0.1)" : light ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.08)"}"/><g transform="scale(${Math.min(1, w / 80)} 1)">${dots}</g>`,
 			),
 			top: 0,
 			left: 0,
@@ -102,7 +114,7 @@ export async function decorate(
 					svg(
 						W,
 						H,
-						`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${gradients[background as keyof typeof gradients].map((color, i) => `<stop offset="${i * 50}%" stop-color="${color}"/>`).join("")}</linearGradient><radialGradient id="glow" cx="16%" cy="0%" r="92%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/><stop offset="58%" stop-color="#ffffff" stop-opacity="0"/></radialGradient><radialGradient id="vignette" cx="100%" cy="100%" r="85%"><stop offset="0%" stop-color="#05060f" stop-opacity="0.26"/><stop offset="62%" stop-color="#05060f" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><rect width="100%" height="100%" fill="url(#vignette)"/><rect width="100%" height="100%" fill="url(#glow)"/>`,
+						`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${gradients[background as keyof typeof gradients].map((color, i) => `<stop offset="${i * 50}%" stop-color="${color}"/>`).join("")}</linearGradient><radialGradient id="glow" cx="16%" cy="0%" r="92%"><stop offset="0%" stop-color="#ffffff" stop-opacity="${background === "paper" ? "0.5" : "0.38"}"/><stop offset="58%" stop-color="#ffffff" stop-opacity="0"/></radialGradient><radialGradient id="vignette" cx="100%" cy="100%" r="85%"><stop offset="0%" stop-color="#05060f" stop-opacity="${background === "paper" ? "0.1" : "0.26"}"/><stop offset="62%" stop-color="#05060f" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><rect width="100%" height="100%" fill="url(#vignette)"/><rect width="100%" height="100%" fill="url(#glow)"/>`,
 					),
 				);
 	return canvas.composite(layers).png().toBuffer();
