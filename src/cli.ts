@@ -7,11 +7,11 @@ import { init, readConfig } from "./config.js";
 import { watchProject } from "./watch.js";
 
 const cli = new Command()
-	.name("glinto")
+	.name("kadro")
 	.description("Keep product screenshots in sync with your code");
 cli
 	.command("init")
-	.description("Create glinto.config.ts")
+	.description("Create kadro.config.ts")
 	.option("-y, --yes", "Use defaults")
 	.action(async ({ yes }) => {
 		async function ask(message: string, value: string) {
@@ -27,7 +27,7 @@ cli
 		const path = await ask("First page", "/");
 		await init({ baseUrl, output, shots: [{ name: "home", path }] });
 		console.log(
-			"Created glinto.config.ts. Start your app and run glinto capture.",
+			"Created kadro.config.ts. Start your app and run kadro capture.",
 		);
 	});
 cli
@@ -66,7 +66,7 @@ cli
 					initialValue: false,
 				})) === true,
 		);
-		console.log("Saved a local session in .glinto.");
+		console.log("Saved a local session in .kadro.");
 	});
 cli
 	.command("logout")

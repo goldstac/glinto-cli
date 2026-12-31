@@ -1,5 +1,5 @@
 {
-	"name": "glinto",
+	"name": "kadro",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -7,7 +7,7 @@
 		"node": ">=22.14"
 	},
 	"bin": {
-		"glinto": "dist/cli.js"
+		"kadro": "dist/cli.js"
 	},
 	"exports": {
 		".": {
@@ -25,7 +25,7 @@
 		"typecheck": "tsc --noEmit",
 		"check": "biome check src tests package.json tsconfig.json",
 		"test": "pnpm build && vitest run",
-		"glinto": "node dist/cli.js",
+		"kadro": "node dist/cli.js",
 		"browser": "playwright install chromium --only-shell",
 		"prepack": "pnpm build",
 		"browser:login": "playwright install chromium --no-shell"
@@ -49,6 +49,6 @@
 	"description": "Capture and style repeatable screenshots of web applications.",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/goldstac/glinto-cli.git"
+		"url": "git+https://github.com/goldstac/kadro.git"
 	}
 }

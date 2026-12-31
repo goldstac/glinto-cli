@@ -30,7 +30,7 @@ async function render(
 	const storageState =
 		shot.auth === false ? undefined : await loadSession(base);
 	if (shot.auth && !storageState)
-		throw Error("Session required. Run glinto login.");
+		throw Error("Session required. Run kadro login.");
 	const context = await browser.newContext({
 		storageState,
 		viewport: shot.viewport ?? { width: 1440, height: 900 },
@@ -42,7 +42,7 @@ async function render(
 		const page = await context.newPage();
 		const response = await page.goto(new URL(shot.path, base).href);
 		if (response && [401, 403].includes(response.status()))
-			throw Error("Access denied. Check permissions or run glinto login.");
+			throw Error("Access denied. Check permissions or run kadro login.");
 		if (!response?.ok())
 			throw new Error(`Page returned ${response?.status() ?? "no response"}`);
 		if (
@@ -50,7 +50,7 @@ async function render(
 			new URL(page.url()).pathname === (config.loginPath ?? "/login") &&
 			new URL(shot.path, base).pathname !== new URL(page.url()).pathname
 		)
-			throw Error("Redirected to login. Run glinto login.");
+			throw Error("Redirected to login. Run kadro login.");
 		await checkLogin(
 			page,
 			base,
@@ -99,7 +99,7 @@ export async function capture(
 	const browser = await chromium.launch().catch((error) => {
 		if (String(error).includes("Executable doesn't exist"))
 			throw new Error(
-				"Chromium missing. Run pnpm exec playwright install chromium --only-shell in the Glinto checkout.",
+				"Chromium missing. Run pnpm exec playwright install chromium --only-shell in the Kadro checkout.",
 			);
 		throw error;
 	});

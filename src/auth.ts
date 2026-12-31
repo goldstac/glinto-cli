@@ -4,7 +4,7 @@ import { type BrowserContext, chromium, type Page } from "playwright";
 import type { Config } from "./index.js";
 
 type State = Awaited<ReturnType<BrowserContext["storageState"]>>;
-const file = ".glinto/auth/session.json";
+const file = ".kadro/auth/session.json";
 export const logout = () => rm(file, { force: true });
 export async function loadSession(base: string) {
 	let raw: string;
@@ -21,7 +21,7 @@ export async function loadSession(base: string) {
 			throw Error();
 		return state as State;
 	} catch {
-		throw Error("Invalid local session. Run glinto logout and glinto login.");
+		throw Error("Invalid local session. Run kadro logout and kadro login.");
 	}
 }
 export async function saveSession(base: string, state: State) {
@@ -34,8 +34,8 @@ export async function saveSession(base: string, state: State) {
 					url.hostname.endsWith(c.domain))),
 	);
 	const origins = state.origins.filter((o) => o.origin === url.origin);
-	await mkdir(".glinto/auth", { recursive: true, mode: 0o700 });
-	await writeFile(".glinto/auth/.gitignore", "*\n");
+	await mkdir(".kadro/auth", { recursive: true, mode: 0o700 });
+	await writeFile(".kadro/auth/.gitignore", "*\n");
 	const temp = `${file}.${randomUUID()}`;
 	try {
 		await writeFile(
@@ -51,14 +51,14 @@ export async function saveSession(base: string, state: State) {
 
 export async function checkLogin(page: Page, base: string, marker?: string) {
 	if (new URL(page.url()).origin !== new URL(base).origin)
-		throw Error("Return to the configured app and run glinto login.");
+		throw Error("Return to the configured app and run kadro login.");
 	if (marker)
 		await page
 			.locator(marker)
 			.waitFor({ timeout: 5000 })
 			.catch(() => {
 				throw Error(
-					"Signed-in element missing. Session may have expired. Run glinto login.",
+					"Signed-in element missing. Session may have expired. Run kadro login.",
 				);
 			});
 }

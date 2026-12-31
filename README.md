@@ -1,8 +1,8 @@
-# Glinto CLI
+# Kadro
 
 Keep product screenshots in sync with your code.
 
-Glinto turns a list of pages and components into repeatable screenshots for READMEs, documentation, and component galleries. A developer defines each shot once and reruns the same capture after a UI change.
+Kadro turns a list of pages and components into repeatable screenshots for READMEs, documentation, and component galleries. A developer defines each shot once and reruns the same capture after a UI change.
 
 **Local preview.** Run from this checkout with Node.js 22.14+ and pnpm 10. The package is unpublished.
 
@@ -10,17 +10,17 @@ Glinto turns a list of pages and components into repeatable screenshots for READ
 pnpm install --frozen-lockfile
 pnpm browser
 pnpm build
-pnpm glinto init
+pnpm kadro init
 ```
 
-Use `pnpm glinto init --yes` for defaults. Initialization preserves an existing config. Only load trusted configs because they execute TypeScript.
+Use `pnpm kadro init --yes` for defaults. Initialization preserves an existing config. Only load trusted configs because they execute TypeScript.
 
 ## First capture
 
-Start the target app separately. Edit the generated `glinto.config.ts` to choose the images you need.
+Start the target app separately. Edit the generated `kadro.config.ts` to choose the images you need.
 
 ```ts
-import { defineConfig } from "glinto"
+import { defineConfig } from "kadro"
 
 export default defineConfig({
   baseUrl: "http://localhost:3000",
@@ -32,18 +32,18 @@ export default defineConfig({
 })
 ```
 
-Run `pnpm glinto capture` to write `dashboard.png` and `revenue.png`. Reference those paths in your docs. Future captures update the same files, so you can review the images in Git without editing Markdown.
+Run `pnpm kadro capture` to write `dashboard.png` and `revenue.png`. Reference those paths in your docs. Future captures update the same files, so you can review the images in Git without editing Markdown.
 
-Use `pnpm glinto capture --only revenue` for one shot. Output defaults to `./screenshots`. A shot defaults to a 1440 × 900 light viewport. Override `viewport: { width, height }` or `colorScheme: "dark"` per shot. Set `fullPage: true` for a scrolling page or `selector` for one visible element. Use `waitFor` to wait for a visible readiness selector.
+Use `pnpm kadro capture --only revenue` for one shot. Output defaults to `./screenshots`. A shot defaults to a 1440 × 900 light viewport. Override `viewport: { width, height }` or `colorScheme: "dark"` per shot. Set `fullPage: true` for a scrolling page or `selector` for one visible element. Use `waitFor` to wait for a visible readiness selector.
 
-Glinto skips byte-identical PNGs. Failed shots keep their previous files, and the command exits 1 after processing the remaining shots.
+Kadro skips byte-identical PNGs. Failed shots keep their previous files, and the command exits 1 after processing the remaining shots.
 
 ## Sign in and capture an interaction
 
 Install the visible browser once with `pnpm browser:login`. Configure a login page and choose a selector that appears on every signed-in page you capture.
 
 ```ts
-import { defineConfig } from "glinto"
+import { defineConfig } from "kadro"
 
 export default defineConfig({
   baseUrl: "http://localhost:3000",
@@ -63,23 +63,23 @@ export default defineConfig({
 })
 ```
 
-1. Run `pnpm glinto login`, sign in with a demo account, then return to your application and confirm in the terminal.
-2. Run `pnpm glinto capture --only invite`. Actions run in order. An optional async `beforeCapture(page)` Playwright hook runs next, followed by the shot's final `waitFor` and screenshot.
-3. Run `pnpm glinto logout` to remove the local session. Server-side sessions remain active until revoked by your app.
+1. Run `pnpm kadro login`, sign in with a demo account, then return to your application and confirm in the terminal.
+2. Run `pnpm kadro capture --only invite`. Actions run in order. An optional async `beforeCapture(page)` Playwright hook runs next, followed by the shot's final `waitFor` and screenshot.
+3. Run `pnpm kadro logout` to remove the local session. Server-side sessions remain active until revoked by your app.
 
 By default a shot reuses a saved session for the same origin when available. Set `auth: true` to require one or `auth: false` for a clean public view. Login opens the app root unless you set `loginPath`. An access error, detected login redirect, or missing signed-in element fails the shot. Use a reliable selector for apps that show login forms without redirecting.
 
-Treat `.glinto/auth/session.json` as a secret. It contains unencrypted browser data including matching cookies, local storage, and IndexedDB. Glinto creates a local ignore file. Never share this directory. Session storage is not restored. Only run trusted actions against demo data because clicks can change your application.
+Treat `.kadro/auth/session.json` as a secret. It contains unencrypted browser data including matching cookies, local storage, and IndexedDB. Kadro creates a local ignore file. Never share this directory. Session storage is not restored. Only run trusted actions against demo data because clicks can change your application.
 
 ## Watch a project
 
-Run `pnpm glinto watch` or `pnpm glinto watch --only invite` from the project directory. Start the app separately with live reload. Glinto captures once and repeats after changes to source, markup, styles, or JSON. It skips generated PNGs and common dependency and build directories. Press Ctrl+C to stop. Use read-only workflows because each run repeats all configured actions.
+Run `pnpm kadro watch` or `pnpm kadro watch --only invite` from the project directory. Start the app separately with live reload. Kadro captures once and repeats after changes to source, markup, styles, or JSON. It skips generated PNGs and common dependency and build directories. Press Ctrl+C to stop. Use read-only workflows because each run repeats all configured actions.
 
 ## Screenshot styling
 
 Add `style: {}` alongside `baseUrl` to get this default look. Omit it to keep raw PNGs.
 
-![Default Glinto frame around a sample analytics chart](docs/styling.png)
+![Default Kadro frame around a sample analytics chart](docs/styling.png)
 
 ```ts
 export default defineConfig({
