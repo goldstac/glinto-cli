@@ -1,5 +1,8 @@
-name: Kadro
-description: Capture screenshots and open or update a pull request with the changed images
+name: Kadro Screenshot Updates
+description: Capture app screenshots and open or update a pull request with the changed images
+branding:
+  icon: camera
+  color: purple
 inputs:
   mode:
     description: "Set to 'update' to open a pull request with new screenshots, or 'check' to fail on visual changes"
