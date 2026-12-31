@@ -17,7 +17,8 @@
 		}
 	},
 	"files": [
-		"dist"
+		"dist",
+		"docs/styling.png"
 	],
 	"scripts": {
 		"build": "tsc",
@@ -26,6 +27,7 @@
 		"test": "pnpm build && vitest run",
 		"kadro": "node dist/cli.js",
 		"browser": "playwright install chromium --only-shell",
+		"prepack": "pnpm build",
 		"browser:login": "playwright install chromium --no-shell"
 	},
 	"dependencies": {
@@ -43,5 +45,10 @@
 		"typescript": "^5.9",
 		"vitest": "^4"
 	},
-	"license": "MIT"
+	"license": "MIT",
+	"description": "Capture and style repeatable screenshots of web applications.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/goldstac/kadro.git"
+	}
 }
