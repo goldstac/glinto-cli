@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { type Browser, chromium } from "playwright";
+import { checkLogin, loadSession } from "./auth.js";
 import type { validate } from "./config.js";
 import type { Config } from "./index.js";
 
@@ -22,10 +23,16 @@ async function save(file: string, data: Buffer) {
 
 async function render(
 	browser: Browser,
-	base: string,
+	config: Config,
 	shot: Config["shots"][number],
 ) {
+	const base = config.baseUrl;
+	const storageState =
+		shot.auth === false ? undefined : await loadSession(base);
+	if (shot.auth && !storageState)
+		throw Error("Session required. Run kadro login.");
 	const context = await browser.newContext({
+		storageState,
 		viewport: shot.viewport ?? { width: 1440, height: 900 },
 		colorScheme: shot.colorScheme ?? "light",
 		deviceScaleFactor: 1,
@@ -34,8 +41,21 @@ async function render(
 		context.setDefaultTimeout(10000);
 		const page = await context.newPage();
 		const response = await page.goto(new URL(shot.path, base).href);
+		if (response && [401, 403].includes(response.status()))
+			throw Error("Access denied. Check permissions or run kadro login.");
 		if (!response?.ok())
 			throw new Error(`Page returned ${response?.status() ?? "no response"}`);
+		if (
+			storageState &&
+			new URL(page.url()).pathname === (config.loginPath ?? "/login") &&
+			new URL(shot.path, base).pathname !== new URL(page.url()).pathname
+		)
+			throw Error("Redirected to login. Run kadro login.");
+		await checkLogin(
+			page,
+			base,
+			storageState ? config.signedInSelector : undefined,
+		);
 		if (shot.waitFor) await page.locator(shot.waitFor).waitFor();
 		const options = {
 			animations: "disabled",
@@ -75,7 +95,7 @@ export async function capture(
 		for (const shot of shots) {
 			const name = shot.name;
 			try {
-				let data = await render(browser, config.baseUrl, shot);
+				let data = await render(browser, config, shot);
 				if (shot.style !== false && (config.style || shot.style)) {
 					const { decorate } = await import("./style.js");
 					data = await decorate(data, { ...config.style, ...shot.style });

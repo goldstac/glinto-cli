@@ -25,7 +25,8 @@
 		"check": "biome check src tests package.json tsconfig.json",
 		"test": "pnpm build && vitest run",
 		"kadro": "node dist/cli.js",
-		"browser": "playwright install chromium --only-shell"
+		"browser": "playwright install chromium --only-shell",
+		"browser:login": "playwright install chromium --no-shell"
 	},
 	"dependencies": {
 		"@clack/prompts": "^1",

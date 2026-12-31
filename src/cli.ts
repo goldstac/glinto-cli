@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { isCancel, text } from "@clack/prompts";
+import { confirm, isCancel, text } from "@clack/prompts";
 import { Command } from "commander";
+import { login, logout } from "./auth.js";
 import { capture } from "./capture.js";
 import { init, readConfig } from "./config.js";
 
@@ -48,6 +49,30 @@ cli
 				)
 				.join(", "),
 		);
+	});
+cli
+	.command("login")
+	.description("Sign in using a visible Chromium window")
+	.action(async () => {
+		if (!process.stdin.isTTY)
+			throw Error("Login needs an interactive terminal.");
+		await login(
+			await readConfig(),
+			async () =>
+				(await confirm({
+					message:
+						"After signing in and returning to your app, save this session?",
+					initialValue: false,
+				})) === true,
+		);
+		console.log("Saved a local session in .kadro.");
+	});
+cli
+	.command("logout")
+	.description("Remove the saved local session")
+	.action(async () => {
+		await logout();
+		console.log("Local session cleared.");
 	});
 cli.parseAsync().catch((error) => {
 	console.error(

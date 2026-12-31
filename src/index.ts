@@ -15,6 +15,9 @@ const style = z.strictObject({
 	shadow: z.enum(["none", "soft", "large"]).optional(),
 });
 export type Style = z.input<typeof style>;
+const appPath = z
+	.string()
+	.regex(/^\/(?![/\\])/, "Use a path starting with one slash");
 const shot = z
 	.strictObject({
 		style: z.union([style, z.literal(false)]).optional(),
@@ -25,9 +28,8 @@ const shot = z
 				(n) => !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(n),
 				"Reserved filename",
 			),
-		path: z
-			.string()
-			.regex(/^\/(?![/\\])/, "Use a path starting with one slash"),
+		path: appPath,
+		auth: z.boolean().optional(),
 		selector: selector.optional(),
 		waitFor: selector.optional(),
 		fullPage: z.boolean().optional(),
@@ -44,11 +46,23 @@ const shot = z
 export const schema = z
 	.strictObject({
 		style: style.optional(),
+		loginPath: appPath.optional(),
+		signedInSelector: selector.optional(),
 		baseUrl: z.url({ protocol: /^https?$/ }),
 		output: z.string().trim().min(1).default("./screenshots"),
 		shots: z.array(shot).min(1),
 	})
-	.superRefine(({ shots, baseUrl }, ctx) => {
+	.superRefine(({ shots, baseUrl, loginPath }, ctx) => {
+		if (
+			loginPath &&
+			URL.parse(loginPath, baseUrl)?.origin !== URL.parse(baseUrl)?.origin
+		)
+			ctx.addIssue({
+				code: "custom",
+				path: ["loginPath"],
+				message: "Expected same-origin login path",
+			});
+
 		const names = new Set<string>();
 		for (const [i, s] of shots.entries()) {
 			const key = s.name.toLowerCase();
