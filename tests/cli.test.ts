@@ -90,3 +90,54 @@ test("init, repeat captures, selective updates and failure recovery", async ({
 		"1 unchanged, 0 failed",
 	);
 }, 60000);
+
+test("requires local auth, replays interactions, protects previous PNGs and logs out", async ({
+	onTestFinished,
+}) => {
+	const cwd = await mkdtemp(join(tmpdir(), "kadro-auth-"));
+	onTestFinished(() => rm(cwd, { recursive: true, force: true }));
+	const node = (...args: string[]) =>
+		promisify(execFile)(process.execPath, args, { cwd });
+	const run = (...args: string[]) => node(resolve("dist/cli.js"), ...args);
+	let expired = false;
+	const server = createServer((req, res) => {
+		if (req.url === "/login") return res.end("Login");
+		if (expired || req.headers.cookie !== "demo=ok")
+			return res.writeHead(302, { Location: "/login" }).end();
+		res.setHeader("Content-Type", "text/html");
+		res.end(
+			"<button onclick=\"document.querySelector('dialog').showModal()\">Invite</button><dialog><input></dialog>",
+		);
+	});
+	await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+	onTestFinished(() => {
+		server.close();
+	});
+	const addr = server.address();
+	if (!addr || typeof addr === "string") throw Error("Missing port");
+	const base = `http://127.0.0.1:${addr.port}`;
+	await writeFile(
+		join(cwd, "kadro.config.ts"),
+		`export default {baseUrl:"${base}",signedInSelector:"button",shots:[{name:"invite",path:"/",auth:true,actions:[{click:"button"},{waitFor:"dialog"},{fill:"input",value:"demo"}],beforeCapture:async page=>{if(await page.locator("input").inputValue()!=="demo")throw Error("missing value")},selector:"dialog"}]}`,
+	);
+	await expect(run("capture")).rejects.toMatchObject({
+		stderr: expect.stringContaining("Session required"),
+	});
+	await node(
+		"--input-type=module",
+		"-e",
+		`import {saveSession,loadSession} from "${resolve("dist/auth.js")}";await saveSession("${base}",{cookies:[{name:"demo",value:"ok",domain:"127.0.0.1",path:"/",expires:-1,httpOnly:true,secure:false,sameSite:"Lax"}],origins:[]});if(await loadSession("https://example.org"))throw Error("wrong origin")`,
+	);
+	expect((await run("capture")).stdout).toContain("new invite");
+	const image = join(cwd, "screenshots/invite.png");
+	const original = await readFile(image);
+	expired = true;
+	await expect(run("capture")).rejects.toMatchObject({
+		stderr: expect.stringContaining("Redirected to login"),
+	});
+	expect((await readFile(image)).equals(original)).toBe(true);
+	await run("logout");
+	await expect(
+		stat(join(cwd, ".kadro/auth/session.json")),
+	).rejects.toMatchObject({ code: "ENOENT" });
+}, 90000);
