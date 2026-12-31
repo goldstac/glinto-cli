@@ -39,6 +39,41 @@ test("solid color with no frame", async () => {
 		17, 34, 51,
 	]);
 });
+test("gradient backgrounds have a highlighted top-left and soft shadow", async () => {
+	const gradient = await sharp(
+		await decorate(source, {
+			frame: "none",
+			background: "aurora",
+			padding: 12,
+			radius: 0,
+			shadow: "soft",
+		}),
+	)
+		.raw()
+		.toBuffer({ resolveWithObject: true });
+	const luminance = (x: number, y: number) => {
+		const i = (gradient.info.width * y + x) * 4;
+		return gradient.data[i] + gradient.data[i + 1] + gradient.data[i + 2];
+	};
+	expect(luminance(0, 0)).toBeGreaterThan(
+		luminance(gradient.info.width - 1, gradient.info.height - 1),
+	);
+	const shadow = await sharp(
+		await decorate(source, {
+			frame: "none",
+			background: "transparent",
+			padding: 30,
+			radius: 0,
+			shadow: "large",
+		}),
+	)
+		.raw()
+		.toBuffer({ resolveWithObject: true });
+	const alpha = (x: number, y: number) =>
+		shadow.data[(shadow.info.width * y + x) * 4 + 3];
+	expect(alpha(60, 84)).toBeGreaterThan(0);
+	expect(alpha(60, 84)).toBeGreaterThan(alpha(60, 96));
+});
 test("invalid style values are rejected", () => {
 	expect(
 		schema.safeParse({

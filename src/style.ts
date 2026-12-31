@@ -31,32 +31,58 @@ export async function decorate(
 	const rect = `width="${w}" height="${h}" rx="${r}"`;
 	const layers: OverlayOptions[] = [];
 	if (shadow !== "none" && padding) {
-		const sigma = Math.min(shadow === "large" ? 28 : 14, padding / 3);
-		const mask = svg(
-			W,
-			H,
-			`<rect x="${padding}" y="${padding + sigma * 0.65}" ${rect} fill="#070820" opacity="${shadow === "large" ? 0.48 : 0.32}"/>`,
-		);
-		layers.push({ input: await sharp(mask).blur(sigma).png().toBuffer() });
+		const ambientSigma = Math.min(shadow === "large" ? 26 : 16, padding / 3);
+		const keySigma = Math.min(shadow === "large" ? 12 : 8, padding / 4);
+		const shadows = [
+			{
+				sigma: ambientSigma,
+				offset: ambientSigma * 0.5,
+				opacity: shadow === "large" ? 0.24 : 0.16,
+			},
+			{
+				sigma: keySigma,
+				offset: keySigma * 0.8,
+				opacity: shadow === "large" ? 0.42 : 0.3,
+			},
+		];
+		for (const { sigma, offset, opacity } of shadows) {
+			const mask = svg(
+				W,
+				H,
+				`<rect x="${padding}" y="${padding + offset}" ${rect} fill="#070820" opacity="${opacity}"/>`,
+			);
+			layers.push({
+				input: await sharp(mask).blur(sigma).png().toBuffer(),
+			});
+		}
 	}
 	const windowLayers: OverlayOptions[] = [{ input, top: bar, left: 0 }];
 	if (bar) {
-		const dots = ["#ff6059", "#ffbd44", "#28c840"]
+		const light = frame !== "dark";
+		const dots = ["#ff5f57", "#febc2e", "#28c840"]
 			.map(
 				(color, i) =>
-					`<circle cx="${20 + 18 * i}" cy="20" r="5.5" fill="${color}"/>`,
+					`<circle cx="${20 + 18 * i}" cy="${bar / 2}" r="5.5" fill="${color}"/>`,
 			)
 			.join("");
 		windowLayers.push({
 			input: svg(
 				w,
 				bar,
-				`<rect width="100%" height="100%" fill="${frame === "dark" ? "#25262b" : "#f5f5f7"}"/><g transform="scale(${Math.min(1, w / 80)} 1)">${dots}</g>`,
+				`<rect width="100%" height="100%" fill="${light ? "#f5f5f7" : "#25262b"}"/><rect y="${bar - 1}" width="100%" height="1" fill="${light ? "rgba(0,0,0,0.09)" : "rgba(255,255,255,0.08)"}"/><g transform="scale(${Math.min(1, w / 80)} 1)">${dots}</g>`,
 			),
 			top: 0,
 			left: 0,
 		});
 	}
+	if (r || w > 1)
+		windowLayers.push({
+			input: svg(
+				w,
+				h,
+				`<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="${Math.max(0, r - 0.5)}" fill="none" stroke="${frame === "dark" ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.12)"}" stroke-width="1"/>`,
+			),
+		});
 	if (r)
 		windowLayers.push({
 			input: svg(w, h, `<rect ${rect}/>`),
@@ -76,7 +102,7 @@ export async function decorate(
 					svg(
 						W,
 						H,
-						`<linearGradient id="g" x2="100%" y2="100%">${gradients[background as keyof typeof gradients].map((color, i) => `<stop offset="${i * 50}%" stop-color="${color}"/>`).join("")}</linearGradient><rect width="100%" height="100%" fill="url(#g)"/>`,
+						`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${gradients[background as keyof typeof gradients].map((color, i) => `<stop offset="${i * 50}%" stop-color="${color}"/>`).join("")}</linearGradient><radialGradient id="glow" cx="16%" cy="0%" r="92%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/><stop offset="58%" stop-color="#ffffff" stop-opacity="0"/></radialGradient><radialGradient id="vignette" cx="100%" cy="100%" r="85%"><stop offset="0%" stop-color="#05060f" stop-opacity="0.26"/><stop offset="62%" stop-color="#05060f" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><rect width="100%" height="100%" fill="url(#vignette)"/><rect width="100%" height="100%" fill="url(#glow)"/>`,
 					),
 				);
 	return canvas.composite(layers).png().toBuffer();
