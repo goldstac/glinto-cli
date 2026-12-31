@@ -30,6 +30,20 @@ const shot = z
 			),
 		path: appPath,
 		auth: z.boolean().optional(),
+		actions: z
+			.array(
+				z.union([
+					z.strictObject({ click: selector }),
+					z.strictObject({ fill: selector, value: z.string() }),
+					z.strictObject({ waitFor: selector }),
+				]),
+			)
+			.optional(),
+		beforeCapture: z
+			.custom<(page: import("playwright").Page) => Promise<void>>(
+				(value) => typeof value === "function",
+			)
+			.optional(),
 		selector: selector.optional(),
 		waitFor: selector.optional(),
 		fullPage: z.boolean().optional(),

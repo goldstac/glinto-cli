@@ -56,6 +56,20 @@ async function render(
 			base,
 			storageState ? config.signedInSelector : undefined,
 		);
+		for (const [i, action] of (shot.actions ?? []).entries()) {
+			try {
+				await checkLogin(page, base);
+				if ("click" in action) await page.locator(action.click).click();
+				else if ("fill" in action)
+					await page.locator(action.fill).fill(action.value);
+				else await page.locator(action.waitFor).waitFor();
+			} catch {
+				throw Error(
+					`Step ${i + 1} failed at ${"click" in action ? action.click : "fill" in action ? action.fill : action.waitFor}`,
+				);
+			}
+		}
+		await shot.beforeCapture?.(page);
 		if (shot.waitFor) await page.locator(shot.waitFor).waitFor();
 		const options = {
 			animations: "disabled",
