@@ -1,0 +1,60 @@
+name: Kadro
+description: Capture screenshots and open or update a pull request with the changed images
+inputs:
+  mode:
+    description: "Set to 'update' to open a pull request with new screenshots, or 'check' to fail on visual changes"
+    default: update
+  start-command:
+    description: Optional shell command that starts the app before Kadro runs
+    default: ""
+  only:
+    description: Capture or compare a single named shot
+    default: ""
+  auto:
+    description: Capture discovered data-kadro components
+    default: "false"
+  branch:
+    description: Branch used for the screenshot update pull request
+    default: kadro/update-screenshots
+  base:
+    description: Base branch for the pull request. Defaults to the pushed branch or repository default branch
+    default: ""
+  pr-title:
+    description: Pull request title
+    default: Update screenshots
+  commit-message:
+    description: Commit message for the update
+    default: "chore: update screenshots"
+  wait-timeout:
+    description: Seconds to wait for the app URL to respond
+    default: "60"
+  token:
+    description: GitHub token with contents and pull-requests write permission
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Install Kadro
+      shell: bash
+      run: |
+        set -euo pipefail
+        npx --yes pnpm@10 --dir "$GITHUB_ACTION_PATH" install --frozen-lockfile
+        "$GITHUB_ACTION_PATH/node_modules/.bin/tsc" -p "$GITHUB_ACTION_PATH/tsconfig.json"
+        node "$GITHUB_ACTION_PATH/node_modules/playwright/cli.js" install --with-deps chromium --only-shell
+    - name: Run Kadro
+      shell: bash
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_START_COMMAND: ${{ inputs.start-command }}
+        INPUT_ONLY: ${{ inputs.only }}
+        INPUT_AUTO: ${{ inputs.auto }}
+        INPUT_BRANCH: ${{ inputs.branch }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_PR_TITLE: ${{ inputs.pr-title }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        INPUT_WAIT_TIMEOUT: ${{ inputs.wait-timeout }}
+        INPUT_TOKEN: ${{ inputs.token }}
+      run: node "$GITHUB_ACTION_PATH/dist/action.js"

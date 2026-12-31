@@ -104,6 +104,48 @@ Use the same flags for both commands, including `--only dashboard` or `--auto`. 
 | 1 | Capture error, missing baseline, or invalid configuration |
 | 2 | Visual changes detected |
 
+## Update screenshots with GitHub Actions
+
+Use the composite action to capture screenshots in CI and open or update a pull request whenever the images change.
+
+```yaml
+name: Screenshots
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: goldstac/kadro@main
+        with:
+          start-command: pnpm start
+```
+
+The action installs Kadro and Chromium, starts `start-command` when provided, waits for `baseUrl` in `kadro.config.ts`, runs `kadro capture`, and commits only the configured output directory to the `kadro/update-screenshots` branch. If files changed it opens or updates a pull request and stops the app afterwards. If nothing changed it exits successfully without touching Git. Install app dependencies before the action when `start-command` needs them.
+
+Inputs:
+
+| Input | Default | Behavior |
+| --- | --- | --- |
+| `mode` | `update` | `update` captures and opens a pull request. `check` runs `kadro diff` and fails on visual changes. |
+| `start-command` | | Shell command that starts the app before capture. |
+| `only` | | Capture or compare one named shot. |
+| `auto` | `false` | Capture or compare discovered `data-kadro` components. |
+| `branch` | `kadro/update-screenshots` | Branch used for the screenshot pull request. |
+| `base` | pushed branch or repository default | Base branch for the pull request. |
+| `pr-title` | `Update screenshots` | Pull request title. |
+| `commit-message` | `chore: update screenshots` | Commit message for the update. |
+| `wait-timeout` | `60` | Seconds to wait for the app URL. |
+| `token` | `github.token` | Token used to push the branch and manage the pull request. |
+
+In `check` mode the diff images stay in `.kadro/diffs` for a later artifact upload step. Update mode pushes with the workflow token and needs `contents: write` and `pull-requests: write`. It is intended for pushes to a branch in the same repository, not pull requests from forks. Before the package is published, the action links itself into `node_modules/kadro` so configs that import `defineConfig` from `kadro` keep working.
+
 ## Record interactions
 
 Install the visible browser with `pnpm browser:login` and start the application. Use a demo account and sign in with `pnpm kadro login` first if needed.

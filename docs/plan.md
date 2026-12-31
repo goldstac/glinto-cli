@@ -19,6 +19,10 @@ Capture a page and a component from a running local app, then repeat the capture
 
 Capture runs without prompts. Exit 0 when every requested shot succeeds and 1 on failure. Continue after an individual shot fails and summarize failures by name. If Chromium is missing, print the matching Playwright install command.
 
+## GitHub Action
+
+The root `action.yml` is a composite action with `update` and `check` modes. Update mode starts the optional app command, waits for `baseUrl`, captures screenshots, commits only the configured output directory to a stable branch, and opens or updates a pull request with the changed file list. It exits successfully without touching Git when nothing changed. Check mode runs `kadro diff` and preserves exit code 2 on visual changes. The orchestrator lives in `src/action.ts` and links the action checkout into `node_modules/kadro` when the consumer has not installed the package.
+
 ## Configuration contract
 
 Use the [README example](../README.md#first-capture) as the first integration fixture.
@@ -44,5 +48,5 @@ Capture a static dashboard and its revenue chart twice in the same browser envir
 
 ## Later milestones
 
-- Add a GitHub Action that proposes screenshot updates through pull requests.
+- Publish the package to npm and the GitHub Action to the Marketplace.
 - Build Studio with React and Vite. Keep the marketing website separate.
