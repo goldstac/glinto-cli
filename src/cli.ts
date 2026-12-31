@@ -82,7 +82,8 @@ cli
 	.command("watch")
 	.description("Capture now and after source changes")
 	.option("--only <name>", "Watch one shot")
-	.action(({ only }) => watchProject(only));
+	.option("--auto", "Watch discovered components")
+	.action(({ only, auto }) => watchProject(only, auto));
 cli
 	.command("diff")
 	.description("Compare new captures with saved PNGs")

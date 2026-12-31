@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { watch } from "chokidar";
 
-export function watchProject(only?: string) {
+export function watchProject(only?: string, auto = false) {
 	let running = false,
 		pending = false;
 	let timer: NodeJS.Timeout | undefined;
@@ -13,7 +13,12 @@ export function watchProject(only?: string) {
 		running = true;
 		const child = spawn(
 			process.execPath,
-			[process.argv[1], "capture", ...(only ? ["--only", only] : [])],
+			[
+				process.argv[1],
+				"capture",
+				...(auto ? ["--auto"] : []),
+				...(only ? ["--only", only] : []),
+			],
 			{ stdio: "inherit" },
 		);
 		child.on("error", console.error);

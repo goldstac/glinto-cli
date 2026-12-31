@@ -75,6 +75,49 @@ Treat `.kadro/auth/session.json` as a secret. It contains unencrypted browser da
 
 Run `pnpm kadro watch` or `pnpm kadro watch --only invite` from the project directory. Start the app separately with live reload. Kadro captures once and repeats after changes to source, markup, styles, or JSON. It skips generated PNGs and common dependency and build directories. Press Ctrl+C to stop. Use read-only workflows because each run repeats all configured actions.
 
+## Discover components
+
+Mark visible elements with unique names in your app.
+
+```html
+<section data-kadro="revenue-panel">...</section>
+<button data-kadro="upgrade-button">Upgrade</button>
+```
+
+Run `pnpm kadro capture --auto --only dashboard` to create `revenue-panel.png` and `upgrade-button.png` on the configured dashboard page. Use `pnpm kadro watch --auto --only dashboard` while editing.
+
+Without `--only`, Kadro visits every configured shot, including repeated routes. Use one shot per page or select a single shot when the same elements appear in multiple views. Discovery runs after the configured actions and readiness checks. It uses the page's style and captures marked elements instead of the configured crop. It does not follow links.
+
+Names must use letters, digits, underscores or hyphens. They must be unique across the run, ignoring case, and distinct from configured shot names. Invalid or duplicate names stop discovery before images are written.
+
+## Review visual changes
+
+1. Run `pnpm kadro capture` to save a baseline. Keep these PNGs.
+2. Change your app and run `pnpm kadro diff` **before** capturing again. Stop watch mode first because it updates the baseline.
+3. Inspect highlighted changes in `.kadro/diffs/`. Run `pnpm kadro capture` again when you want to accept the new images.
+
+Use the same flags for both commands, including `--only dashboard` or `--auto`. Diff renders fresh images in temporary storage and compares final, styled pixels with Pixelmatch. Different image sizes use a transparent top-left aligned canvas and are reported as resized. Matching images clear the previous diff for that name. Only currently discovered components are checked. Removed components are not reported.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | All compared images match |
+| 1 | Capture error, missing baseline, or invalid configuration |
+| 2 | Visual changes detected |
+
+## Record interactions
+
+Install the visible browser with `pnpm browser:login` and start the application. Use a demo account and sign in with `pnpm kadro login` first if needed.
+
+```sh
+pnpm kadro record invite --path /team
+```
+
+Interact with the Chromium window, then confirm in the terminal while the window is open. Review `.kadro/recordings/invite.json`, replace any `REPLACE_ME` placeholders, and copy the object into your config's `shots` array. Run `pnpm kadro capture --only invite` to replay. Existing recordings are preserved, so use a different name for another take.
+
+The recorder handles main-page clicks and text fills on the app origin. Give elements unique IDs for stable selectors. Otherwise, the recorder uses their positions in the DOM. Add readiness waits or custom Playwright hooks by hand for complex interactions. Keyboard shortcuts, drag gestures, and embedded frames are outside the recorder's scope.
+
+Input values are omitted by default. Use `--include-values` only with synthetic data. It writes supported field values as plain text. Password inputs and elements inside `[data-private]` or `[data-kadro-ignore]` are skipped. Always review selectors and paths for sensitive information before sharing.
+
 ## Screenshot styling
 
 Add `style: {}` alongside `baseUrl` to get this default look. Omit it to keep raw PNGs.
