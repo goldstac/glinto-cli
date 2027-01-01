@@ -148,8 +148,8 @@ export async function capture(
 			try {
 				let png = data;
 				if (style !== false && (config.style || style)) {
-					const { decorate } = await import("./style.js");
-					png = await decorate(data, { ...config.style, ...style });
+					const { decorate, resolveStyle } = await import("./style.js");
+					png = await decorate(data, resolveStyle(config.style, style));
 				}
 				const status = await save(resolve(config.output, `${name}.png`), png);
 				results.push({ name, status });

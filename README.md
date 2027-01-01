@@ -164,37 +164,49 @@ Input values are omitted by default. Use `--include-values` only with synthetic 
 
 ## Screenshot styling
 
-Add `style: {}` alongside `baseUrl` to get this default look. Omit it to keep raw PNGs.
+Set `style` to add a decorated frame. Omit it, or set a shot's `style` to `false`, to keep raw PNGs.
 
 ![Default Kadro frame around a sample analytics chart](docs/styling.png)
+
+### Templates
+
+Use a named template as a starting point:
 
 ```ts
 export default defineConfig({
   baseUrl: "http://localhost:3000",
-  style: {
-    frame: "macos",
-    background: "aurora",
-    padding: 64,
-    radius: 16,
-    shadow: "soft",
-  },
+  style: { template: "docs" },
   shots: [
     { name: "dashboard", path: "/dashboard" },
-    { name: "billing", path: "/billing", style: { background: "sunset" } },
+    { name: "billing", path: "/billing", style: { template: "showcase", background: "ocean" } },
     { name: "raw", path: "/dashboard", style: false },
   ],
 })
 ```
 
-Each shot inherits the project style and can override individual options. Set a shot's style to `false` to skip all decoration.
+| Template | Frame | Background | Padding | Radius | Shadow |
+| --- | --- | --- | --- | --- | --- |
+| `showcase` | `macos` | `aurora` | 64 | 16 | `large` |
+| `docs` | `macos` | `paper` | 32 | 12 | `soft` |
+| `browser` | `browser` | `paper` | 40 | 14 | `soft` |
+| `dark` | `dark` | `midnight` | 48 | 16 | `large` |
+| `social` | `macos` | `dusk` | 72 | 20 | `large` |
+| `minimal` | `none` | `transparent` | 0 | 0 | `none` |
+
+A shot inherits the project style and can override individual options. A shot that sets `template` starts from that template's defaults instead of the project style; its other fields still override the template. Without a template, the default is `frame: "macos"`, `background: "aurora"`, `padding: 64`, `radius: 16`, and `shadow: "soft"`.
+
+### Options
 
 | Option | Values |
 | --- | --- |
-| Frame | `macos`, `dark`, `none`. Frames add 40 px above the capture. |
-| Background | `aurora`, `sunset`, `midnight`, `transparent`, or a six-digit hex color such as `#172554` |
+| Template | `showcase`, `docs`, `browser`, `dark`, `social`, `minimal` |
+| Frame | `macos`, `dark`, `browser`, `none`. Frames add 40 px above the capture; `browser` adds 44 px. |
+| Background | `aurora`, `sunset`, `midnight`, `ocean`, `ember`, `forest`, `dusk`, `paper`, `transparent`, or a six-digit hex color such as `#172554` |
 | Padding | 0–1024 px on each side |
 | Radius | 0–512 px, capped at half the shorter window dimension |
 | Shadow | `none`, `soft`, `large`. Shadows use the padding area and disappear at zero padding. |
+
+The `browser` frame draws an address bar with a URL pill. Windows have a hairline border and layered shadow, and gradient backgrounds include a soft corner glow.
 
 ## Development
 

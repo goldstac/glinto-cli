@@ -1,5 +1,36 @@
 import sharp, { type OverlayOptions } from "sharp";
-import type { Style } from "./index.js";
+import { type ResolvedStyle, type Style, templates } from "./index.js";
+
+const defaults: ResolvedStyle = {
+	frame: "macos",
+	background: "aurora",
+	padding: 64,
+	radius: 16,
+	shadow: "soft",
+};
+function explicit(style?: Style): Partial<ResolvedStyle> {
+	if (!style) return {};
+	return {
+		...(style.frame !== undefined ? { frame: style.frame } : {}),
+		...(style.background !== undefined ? { background: style.background } : {}),
+		...(style.padding !== undefined ? { padding: style.padding } : {}),
+		...(style.radius !== undefined ? { radius: style.radius } : {}),
+		...(style.shadow !== undefined ? { shadow: style.shadow } : {}),
+	};
+}
+export function resolveStyle(base?: Style, override?: Style): ResolvedStyle {
+	const baseResolved: Partial<ResolvedStyle> = {
+		...(base?.template ? templates[base.template] : {}),
+		...explicit(base),
+	};
+	const resolved: Partial<ResolvedStyle> = override
+		? {
+				...(override.template ? templates[override.template] : baseResolved),
+				...explicit(override),
+			}
+		: baseResolved;
+	return { ...defaults, ...resolved };
+}
 
 const gradients = {
 	aurora: ["#90f4dc", "#82a5ff", "#ae76ea"],
@@ -17,16 +48,11 @@ function svg(w: number, h: number, body: string) {
 	);
 }
 
-export async function decorate(
-	input: Buffer,
-	{
-		frame = "macos",
-		background = "aurora",
-		padding = 64,
-		radius = 16,
-		shadow = "soft",
-	}: Style,
-) {
+export async function decorate(input: Buffer, style: Style) {
+	const { frame, background, padding, radius, shadow } = resolveStyle(
+		undefined,
+		style,
+	);
 	const { width: w, height } = await sharp(input).metadata();
 	const bar = frame === "none" ? 0 : frame === "browser" ? 44 : 40;
 	const h = height + bar;

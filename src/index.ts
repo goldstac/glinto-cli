@@ -2,7 +2,16 @@ import { z } from "zod";
 
 const dimension = z.number().int().positive().max(16384);
 const selector = z.string().trim().min(1);
+export const templateNames = [
+	"showcase",
+	"docs",
+	"browser",
+	"dark",
+	"social",
+	"minimal",
+] as const;
 const style = z.strictObject({
+	template: z.enum(templateNames).optional(),
 	frame: z.enum(["macos", "dark", "browser", "none"]).optional(),
 	background: z
 		.union([
@@ -25,6 +34,51 @@ const style = z.strictObject({
 	shadow: z.enum(["none", "soft", "large"]).optional(),
 });
 export type Style = z.input<typeof style>;
+export type ResolvedStyle = Required<Omit<Style, "template">>;
+export const templates = {
+	showcase: {
+		frame: "macos",
+		background: "aurora",
+		padding: 64,
+		radius: 16,
+		shadow: "large",
+	},
+	docs: {
+		frame: "macos",
+		background: "paper",
+		padding: 32,
+		radius: 12,
+		shadow: "soft",
+	},
+	browser: {
+		frame: "browser",
+		background: "paper",
+		padding: 40,
+		radius: 14,
+		shadow: "soft",
+	},
+	dark: {
+		frame: "dark",
+		background: "midnight",
+		padding: 48,
+		radius: 16,
+		shadow: "large",
+	},
+	social: {
+		frame: "macos",
+		background: "dusk",
+		padding: 72,
+		radius: 20,
+		shadow: "large",
+	},
+	minimal: {
+		frame: "none",
+		background: "transparent",
+		padding: 0,
+		radius: 0,
+		shadow: "none",
+	},
+} as const satisfies Record<(typeof templateNames)[number], ResolvedStyle>;
 const appPath = z
 	.string()
 	.regex(/^\/(?![/\\])/, "Use a path starting with one slash");

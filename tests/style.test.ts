@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { expect, test } from "vitest";
 import { schema } from "../src/index.js";
-import { decorate } from "../src/style.js";
+import { decorate, resolveStyle } from "../src/style.js";
 
 const source = await sharp({
 	create: { width: 120, height: 50, channels: 3, background: "#ff0000" },
@@ -107,6 +107,47 @@ test("browser frame draws a chrome bar and new palettes render", async () => {
 		schema.safeParse({
 			baseUrl: "http://localhost",
 			style: { frame: "browser", background: "ocean" },
+			shots: [{ name: "a", path: "/" }],
+		}).success,
+	).toBe(true);
+});
+test("style templates resolve with explicit overrides", async () => {
+	expect(resolveStyle({ template: "docs" })).toMatchObject({
+		frame: "macos",
+		background: "paper",
+		padding: 32,
+		radius: 12,
+		shadow: "soft",
+	});
+	expect(
+		resolveStyle({ template: "docs" }, { background: "ocean", padding: 8 }),
+	).toMatchObject({
+		frame: "macos",
+		background: "ocean",
+		padding: 8,
+		radius: 12,
+	});
+	expect(
+		resolveStyle(
+			{ template: "docs", background: "aurora" },
+			{ template: "minimal", padding: 4 },
+		),
+	).toMatchObject({
+		frame: "none",
+		background: "transparent",
+		padding: 4,
+		radius: 0,
+		shadow: "none",
+	});
+	const minimal = await decorate(source, { template: "minimal" });
+	expect((await sharp(minimal).metadata()).height).toBe(50);
+	const docs = await decorate(source, { template: "docs" });
+	const { width, height } = await sharp(docs).metadata();
+	expect([width, height]).toEqual([184, 154]);
+	expect(
+		schema.safeParse({
+			baseUrl: "http://localhost",
+			style: { template: "social" },
 			shots: [{ name: "a", path: "/" }],
 		}).success,
 	).toBe(true);
